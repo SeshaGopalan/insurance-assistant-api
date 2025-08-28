@@ -1,0 +1,1 @@
+INSERT INTO documents (content, embedding) VALUES ('Sample KB', '[0.1, 0.2, ...]');

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Insurance Assistant</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; }
+    input, button { margin: 0.5rem 0; display: block; width: 100%; }
+    #response, #admin-response { margin-top: 1rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Insurance Assistant</h1>
+
+  <h3>Login</h3>
+  <input type="text" id="username" placeholder="Username" />
+  <input type="password" id="password" placeholder="Password" />
+  <button onclick="login()">Login</button>
+  <div id="token"></div>
+
+  <h3>Ask a Question</h3>
+  <input type="text" id="prompt" placeholder="Enter your prompt" />
+  <button onclick="ask()">Send Prompt</button>
+  <div id="response"></div>
+
+  <h3>Admin KB Operation</h3>
+  <input type="text" id="kb" placeholder="Add KB entry" />
+  <button onclick="addKB()">Add KB (Admin only)</button>
+  <div id="admin-response"></div>
+
+  <script>
+    let jwt = '';
+
+    async function login() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      const res = await fetch('http://localhost:3000/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+      jwt = data.access_token;
+      document.getElementById('token').innerText = 'JWT: ' + jwt;
+    }
+
+    async function ask() {
+      const prompt = document.getElementById('prompt').value;
+
+      const res = await fetch('/chat/ask', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + jwt
+        },
+        body: JSON.stringify({ prompt })
+      });
+
+      const data = await res.json();
+      document.getElementById('response').innerText = 'Response:\n' + data.response;
+    }
+
+    async function addKB() {
+      const kb = document.getElementById('kb').value;
+
+      const res = await fetch('/admin/add-kb', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + jwt
+        },
+        body: JSON.stringify({ content: kb })
+      });
+
+      const data = await res.json();
+      document.getElementById('admin-response').innerText = 'Admin Response:\n' + JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>
